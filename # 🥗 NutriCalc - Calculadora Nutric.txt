@@ -1,0 +1,35 @@
+# 🥗 NutriCalc - Calculadora Nutricional Inteligente
+
+O **NutriCalc** é um projeto web desenvolvido com **HTML, TailwindCSS e JavaScript**, que aplica fórmulas da nutrição para estimar:
+
+- Taxa Metabólica Basal (TMB) – Fórmula de Mifflin-St Jeor  
+- Gasto Energético Total (GETD) de acordo com o nível de atividade  
+- Ajuste de calorias para perda, manutenção ou ganho de peso  
+- Distribuição de macronutrientes (carboidratos, proteínas, gorduras)  
+- Índice de Massa Corporal (IMC) e classificação  
+
+---
+
+## Objetivo
+
+Este projeto nasceu da união do meu conhecimento em **nutrição** com meus estudos em **desenvolvimento web**.  
+A ideia é tornar os cálculos nutricionais mais acessíveis e visuais, mostrando como a tecnologia pode facilitar a compreensão de conceitos de saúde.
+
+
+
+## Tecnologias Utilizadas
+- **HTML5**  
+- **TailwindCSS** (para estilização responsiva e moderna)  
+- **JavaScript** (para lógica dos cálculos e manipulação da interface)  
+
+
+
+## Demonstração
+![Demonstração do NutriCalc](./demo.gif)
+
+
+
+## Como Executar Localmente
+1. Clone o repositório:
+   ```bash
+   git clone https://github.com/tatifferr/nutricalc.git

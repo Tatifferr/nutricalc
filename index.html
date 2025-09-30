@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriCalc - Calculadora Nutricional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .food-gradient {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+        
+        .animate-bounce-slow {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2">🥗 NutriCalc</h1>
+            <p class="text-white/80 text-lg">Calculadora Nutricional Inteligente</p>
+        </div>
+
+        <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-8">
+            <!-- Formulário -->
+            <div class="bg-white rounded-2xl shadow-2xl p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                    📊 Seus Dados
+                </h2>
+                
+                <form id="nutriForm" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Idade</label>
+                            <input type="number" id="idade" required min="10" max="120" 
+                                   class="w-full px-4 py-3 border-2 border-green-200 rounded-lg focus:border-green-500 focus:outline-none transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Sexo</label>
+                            <select id="sexo" required class="w-full px-4 py-3 border-2 border-green-200 rounded-lg focus:border-green-500 focus:outline-none transition-colors">
+                                <option value="">Selecione</option>
+                                <option value="masculino">Masculino</option>
+                                <option value="feminino">Feminino</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Peso (kg)</label>
+                            <input type="number" id="peso" required min="30" max="300" step="0.1"
+                                   class="w-full px-4 py-3 border-2 border-orange-200 rounded-lg focus:border-orange-500 focus:outline-none transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Altura (cm)</label>
+                            <input type="number" id="altura" required min="100" max="250"
+                                   class="w-full px-4 py-3 border-2 border-orange-200 rounded-lg focus:border-orange-500 focus:outline-none transition-colors">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nível de Atividade</label>
+                        <select id="atividade" required class="w-full px-4 py-3 border-2 border-blue-200 rounded-lg focus:border-blue-500 focus:outline-none transition-colors">
+                            <option value="">Selecione seu nível</option>
+                            <option value="1.2">Sedentário (pouco ou nenhum exercício)</option>
+                            <option value="1.375">Levemente ativo (exercício leve 1-3 dias/semana)</option>
+                            <option value="1.55">Moderadamente ativo (exercício moderado 3-5 dias/semana)</option>
+                            <option value="1.725">Muito ativo (exercício pesado 6-7 dias/semana)</option>
+                            <option value="1.9">Extremamente ativo (exercício muito pesado, trabalho físico)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Objetivo</label>
+                        <select id="objetivo" required class="w-full px-4 py-3 border-2 border-purple-200 rounded-lg focus:border-purple-500 focus:outline-none transition-colors">
+                            <option value="">Selecione seu objetivo</option>
+                            <option value="perder">Perder peso (-500 kcal/dia)</option>
+                            <option value="manter">Manter peso</option>
+                            <option value="ganhar">Ganhar peso (+500 kcal/dia)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-blue-500 text-white font-bold py-4 px-6 rounded-lg hover:from-green-600 hover:to-blue-600 transform hover:scale-105 transition-all duration-200 shadow-lg">
+                        🧮 Calcular Necessidades Nutricionais
+                    </button>
+                </form>
+            </div>
+
+            <!-- Resultados -->
+            <div id="resultados" class="bg-white rounded-2xl shadow-2xl p-6 hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                    🎯 Seus Resultados
+                </h2>
+                
+                <div id="resultadosContent" class="space-y-4">
+                    <!-- Conteúdo será inserido dinamicamente -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Informações Adicionais -->
+        <div class="max-w-4xl mx-auto mt-8 bg-white/10 backdrop-blur-sm rounded-2xl p-6">
+            <h3 class="text-xl font-bold text-white mb-4">ℹ️ Como funciona?</h3>
+            <div class="grid md:grid-cols-3 gap-4 text-white/90">
+                <div class="text-center">
+                    <div class="text-3xl mb-2">⚡</div>
+                    <h4 class="font-semibold mb-2">Taxa Metabólica Basal</h4>
+                    <p class="text-sm">Calculada usando a fórmula de Mifflin-St Jeor, considerada a mais precisa atualmente.</p>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl mb-2">🏃</div>
+                    <h4 class="font-semibold mb-2">Gasto Energético Total</h4>
+                    <p class="text-sm">TMB multiplicada pelo fator de atividade física para calcular suas necessidades diárias.</p>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl mb-2">🍎</div>
+                    <h4 class="font-semibold mb-2">Distribuição de Macros</h4>
+                    <p class="text-sm">Carboidratos (45-65%), Proteínas (10-35%), Gorduras (20-35%) conforme diretrizes nutricionais.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('nutriForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Coleta dos dados
+            const idade = parseInt(document.getElementById('idade').value);
+            const sexo = document.getElementById('sexo').value;
+            const peso = parseFloat(document.getElementById('peso').value);
+            const altura = parseInt(document.getElementById('altura').value);
+            const atividade = parseFloat(document.getElementById('atividade').value);
+            const objetivo = document.getElementById('objetivo').value;
+            
+            // Cálculo da Taxa Metabólica Basal (TMB) - Fórmula Mifflin-St Jeor
+            let tmb;
+            if (sexo === 'masculino') {
+                tmb = (10 * peso) + (6.25 * altura) - (5 * idade) + 5;
+            } else {
+                tmb = (10 * peso) + (6.25 * altura) - (5 * idade) - 161;
+            }
+            
+            // Gasto Energético Total Diário (GETD)
+            const getd = tmb * atividade;
+            
+            // Ajuste conforme objetivo
+            let caloriasObjetivo;
+            let textoObjetivo;
+            switch(objetivo) {
+                case 'perder':
+                    caloriasObjetivo = getd - 500;
+                    textoObjetivo = 'Perda de Peso';
+                    break;
+                case 'ganhar':
+                    caloriasObjetivo = getd + 500;
+                    textoObjetivo = 'Ganho de Peso';
+                    break;
+                default:
+                    caloriasObjetivo = getd;
+                    textoObjetivo = 'Manutenção';
+            }
+            
+            // Cálculo dos macronutrientes
+            const proteinas = {
+                gramas: Math.round((caloriasObjetivo * 0.25) / 4),
+                calorias: Math.round(caloriasObjetivo * 0.25)
+            };
+            
+            const carboidratos = {
+                gramas: Math.round((caloriasObjetivo * 0.50) / 4),
+                calorias: Math.round(caloriasObjetivo * 0.50)
+            };
+            
+            const gorduras = {
+                gramas: Math.round((caloriasObjetivo * 0.25) / 9),
+                calorias: Math.round(caloriasObjetivo * 0.25)
+            };
+            
+            // Cálculo do IMC
+            const imc = peso / Math.pow(altura / 100, 2);
+            let classificacaoIMC;
+            let corIMC;
+            
+            if (imc < 18.5) {
+                classificacaoIMC = 'Abaixo do peso';
+                corIMC = 'text-blue-600';
+            } else if (imc < 25) {
+                classificacaoIMC = 'Peso normal';
+                corIMC = 'text-green-600';
+            } else if (imc < 30) {
+                classificacaoIMC = 'Sobrepeso';
+                corIMC = 'text-yellow-600';
+            } else {
+                classificacaoIMC = 'Obesidade';
+                corIMC = 'text-red-600';
+            }
+            
+            // Exibição dos resultados
+            const resultadosContent = document.getElementById('resultadosContent');
+            resultadosContent.innerHTML = `
+                <div class="result-card rounded-xl p-4 mb-4 fade-in">
+                    <h3 class="font-bold text-lg text-gray-800 mb-2">📈 Análise Corporal</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-purple-600">${imc.toFixed(1)}</div>
+                            <div class="text-sm text-gray-600">IMC</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-sm font-semibold ${corIMC}">${classificacaoIMC}</div>
+                            <div class="text-sm text-gray-600">Classificação</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="result-card rounded-xl p-4 mb-4 fade-in">
+                    <h3 class="font-bold text-lg text-gray-800 mb-2">🔥 Necessidades Energéticas</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-orange-600">${Math.round(tmb)}</div>
+                            <div class="text-sm text-gray-600">TMB (kcal/dia)</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-red-600">${Math.round(getd)}</div>
+                            <div class="text-sm text-gray-600">GETD (kcal/dia)</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="result-card rounded-xl p-4 mb-4 fade-in">
+                    <h3 class="font-bold text-lg text-gray-800 mb-2">🎯 Meta: ${textoObjetivo}</h3>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-green-600 mb-2">${Math.round(caloriasObjetivo)}</div>
+                        <div class="text-sm text-gray-600">Calorias por dia</div>
+                    </div>
+                </div>
+                
+                <div class="result-card rounded-xl p-4 fade-in">
+                    <h3 class="font-bold text-lg text-gray-800 mb-4">🍽️ Distribuição de Macronutrientes</h3>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-white/50 rounded-lg">
+                            <div class="flex items-center">
+                                <span class="text-2xl mr-3">🍞</span>
+                                <div>
+                                    <div class="font-semibold text-gray-800">Carboidratos</div>
+                                    <div class="text-sm text-gray-600">50% das calorias</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-bold text-yellow-600">${carboidratos.gramas}g</div>
+                                <div class="text-sm text-gray-600">${carboidratos.calorias} kcal</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-3 bg-white/50 rounded-lg">
+                            <div class="flex items-center">
+                                <span class="text-2xl mr-3">🥩</span>
+                                <div>
+                                    <div class="font-semibold text-gray-800">Proteínas</div>
+                                    <div class="text-sm text-gray-600">25% das calorias</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-bold text-red-600">${proteinas.gramas}g</div>
+                                <div class="text-sm text-gray-600">${proteinas.calorias} kcal</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-3 bg-white/50 rounded-lg">
+                            <div class="flex items-center">
+                                <span class="text-2xl mr-3">🥑</span>
+                                <div>
+                                    <div class="font-semibold text-gray-800">Gorduras</div>
+                                    <div class="text-sm text-gray-600">25% das calorias</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-bold text-green-600">${gorduras.gramas}g</div>
+                                <div class="text-sm text-gray-600">${gorduras.calorias} kcal</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+                    <p class="text-sm text-blue-800">
+                        <strong>💡 Dica:</strong> Estes valores são estimativas baseadas em fórmulas científicas. 
+                        Para um plano nutricional personalizado, consulte um nutricionista registrado.
+                    </p>
+                </div>
+            `;
+            
+            // Mostrar resultados com animação
+            const resultadosDiv = document.getElementById('resultados');
+            resultadosDiv.classList.remove('hidden');
+            resultadosDiv.scrollIntoView({ behavior: 'smooth' });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9866ea6ea15ae5a7',t:'MTc1OTEwMTA0My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
